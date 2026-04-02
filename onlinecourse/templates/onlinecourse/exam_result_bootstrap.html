@@ -1,55 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    {% load static %}
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 <body>
-
- <nav class="navbar navbar-light bg-light">
+<nav class="navbar navbar-light bg-light">
     <div class="container-fluid">
-        <div class="navbar-header">
-              <a class="navbar-brand" href="{% url 'onlinecourse:index' %}">Home</a>
-        </div>
-        <ul class="nav navbar-nav navbar-right">
-            {% if user.is_authenticated %}
-            <li>
-                <a class="btn btn-link" href="#">{{ user.first_name }}({{ user.username }})</a>
-                <a class="btn btn-link" href="{% url 'onlinecourse:logout' %}">Logout</a>
-            </li>
-            {% else %}
-            <li>
-                <form class="form-inline" action="{% url 'onlinecourse:login' %}" method="post">
-                    {% csrf_token %}
-                    <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Username" name="username" >
-                        <input type="password" class="form-control" placeholder="Username" name="psw" >
-                        <button class="btn btn-primary" type="submit">Login</button>
-                        <a class="btn btn-link" href="{% url 'onlinecourse:registration' %}">Sign Up</a>
-                    </div>
-                </form>
-            </li>
-            {% endif %}
-        </ul>
+        <a class="navbar-brand" href="#">Online Course</a>
     </div>
 </nav>
-
 <div class="container-fluid">
-    {% if grade > 80 %}
-    <div class="alert alert-success">
-       <!--HINT Display passed info -->
-    </div>
-        {% else %}
-        <div class="alert alert-danger">
-            <!--HINT Display failed info -->
+    <div class="row">
+        <div class="col-12 col-lg-8 mx-auto">
+            <div class="card mt-4">
+                <div class="card-header"><h2>Exam Results - {{ course.name }}</h2></div>
+                <div class="card-body">
+                    {% if grade >= 80 %}
+                    <div class="alert alert-success" role="alert">
+                    </div>
+                    {% else %}
+                    <div class="alert alert-danger" role="alert">
+                        <p>You did not pass. Your score is <strong>{{ grade }}</strong>.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <h3 class="mt-4">Question Results</h3>
+            {% for question in course.question_set.all %}
+            <div class="card mb-3">
+                <div class="card-header"><h5>{{ question.content }}</h5></div>
+                <div class="card-body">
+                    {% for choice in question.choice_set.all %}
+                    {% if choice in choices %}
+                        {% if choice.is_correct %}
+                        <p style="color:green"><b>&#10004; {{ choice.content }} (Correct)</b></p>
+                        {% else %}
+                        <p style="color:red"><b>&#10008; {{ choice.content }} (Incorrect)</b></p>
+                        {% endif %}
+                    {% else %}
+                        {% if choice.is_correct %}
+                        <p style="color:blue">{{ choice.content }} (Missed - Correct Answer)</p>
+                        {% else %}
+                        <p>{{ choice.content }}</p>
+                        {% endif %}
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
         </div>
-        <a class="btn btn-link text-danger" href="{% url 'onlinecourse:course_details' course.id %}">Re-test</a>
-        {% endif %}
-        <div class="card-columns-vertical mt-1">
-        <h5 class="">Exam results</h5>
-            <!--HINT Display exam results-->
-        </div>
     </div>
+</div>
 </body>
 </html>
